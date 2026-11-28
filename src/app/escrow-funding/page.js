@@ -1,30 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { connectFreighter, getTestnetXlmBalance, restoreFreighter, WALLET_STORAGE_KEY } from "@/lib/stellar-wallet";
 
 export default function Page() {
-  const router = useRouter();
-  const [funding, setFunding] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [walletAddress, setWalletAddress] = useState("");
+  const [walletBalance, setWalletBalance] = useState("");
+  const [walletMessage, setWalletMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function fundEscrow() {
-    setFunding(true);
+  useEffect(() => {
+    let active = true;
+    restoreFreighter()
+      .then(async (wallet) => {
+        if (!active || !wallet) return;
+        setWalletAddress(wallet.address);
+        try {
+          const balance = await getTestnetXlmBalance(wallet.address);
+          if (active) setWalletBalance(balance);
+        } catch (balanceError) {
+          if (active) setError(balanceError.message);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  async function handleWalletConnect() {
+    setConnecting(true);
     setError("");
     try {
-      const response = await fetch("/api/escrow", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: 850000, contractId: "SF-NGR-2024-098" }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Escrow funding failed.");
-      router.push("/payments");
-    } catch (fundingError) {
-      setError(fundingError.message);
+      const wallet = await connectFreighter();
+      const balance = await getTestnetXlmBalance(wallet.address);
+      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
+      setWalletAddress(wallet.address);
+      setWalletBalance(balance);
+      setWalletMessage("Connected to Stellar Testnet. No escrow contract is deployed yet.");
+    } catch (walletError) {
+      setError(walletError.message || "Could not connect wallet.");
     } finally {
-      setFunding(false);
+      setConnecting(false);
     }
   }
 
@@ -66,11 +83,11 @@ export default function Page() {
 <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm w-full">
 <div className="flex flex-col">
 <span className="font-title-sm text-title-sm text-on-tertiary-fixed font-semibold">Notice: Stellar Testnet mode active</span>
-<span className="font-body-sm text-body-sm text-on-surface-variant">XLM and test-naira transactions operate on the Stellar test network and do not move real fiat capital. Smart contracts are verified against Soroban Sandbox RPC.</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">This project targets Stellar Testnet. No Soroban escrow contract is deployed, so this page cannot move XLM or create an on-chain escrow.</span>
 </div>
 <div className="flex items-center gap-space-xs px-space-sm py-1 bg-surface-container-lowest rounded-lg shrink-0">
 <span className="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
-<span className="font-label-caps text-label-caps text-on-surface font-semibold">Chain ID: Testnet-2024</span>
+<span className="font-label-caps text-label-caps text-on-surface font-semibold">Stellar Testnet</span>
 </div>
 </div>
 </div>
@@ -85,7 +102,7 @@ export default function Page() {
 <span className="font-label-caps text-label-caps uppercase tracking-wider text-outline">Selection Stage 01</span>
 <h2 className="font-title-md text-title-md text-on-surface font-semibold">Select Settlement Execution Rail</h2>
 </div>
-<span className="font-label-caps text-label-caps bg-surface-container px-space-sm py-1 rounded-full text-secondary font-semibold">3 Channels Available</span>
+<span className="font-label-caps text-label-caps bg-surface-container px-space-sm py-1 rounded-full text-secondary font-semibold">1 wallet connection available</span>
 </div>
 
 <div className="grid grid-cols-1 gap-space-md">
@@ -98,10 +115,10 @@ export default function Page() {
 </div>
 <div className="flex flex-col">
 <div className="flex items-center gap-space-xs">
-<span className="font-title-sm text-title-sm text-on-surface font-semibold">Stellar Testnet Smart Escrow (Freighter / Albedo Wallet)</span>
-<span className="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-semibold">Active</span>
+<span className="font-title-sm text-title-sm text-on-surface font-semibold">Freighter Wallet Connection</span>
+<span className="px-space-xs py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-caps text-label-caps font-semibold">Wallet only</span>
 </div>
-<p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Programmatic 3-party condition release directly on Soroban state machines.</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Connect a Freighter account on Testnet. Escrow creation and funding remain unavailable until a contract is deployed.</p>
 </div>
 </div>
 <div className="w-5 h-5 rounded-full bg-secondary flex items-center justify-center text-on-secondary shrink-0">
@@ -113,54 +130,61 @@ export default function Page() {
 <div className="flex flex-col">
 <span className="font-label-caps text-label-caps uppercase text-outline">Signer Wallet</span>
 <div className="flex items-center gap-space-xs mt-1">
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">GDK3...4B82</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">{walletAddress ? `${walletAddress.slice(0, 8)}...${walletAddress.slice(-5)}` : "Not connected"}</span>
 <span className="material-symbols-outlined text-outline text-[16px]">verified</span>
 </div>
-<span className="font-body-sm text-body-sm text-secondary font-medium">5,200.00 XLM Testnet</span>
+<span className="font-body-sm text-body-sm text-secondary font-medium">{walletBalance ? `${walletBalance} XLM Testnet` : "Balance unavailable"}</span>
 </div>
 <div className="flex flex-col">
 <span className="font-label-caps text-label-caps uppercase text-outline">Target Soroban Escrow</span>
 <div className="flex items-center gap-space-xs mt-1">
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">CA7X...L92Q</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">Not deployed</span>
 <span className="material-symbols-outlined text-outline text-[16px]">content_copy</span>
 </div>
-<span className="font-body-sm text-body-sm text-on-surface-variant">Hash: 87f2e1a...</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">No contract ID configured</span>
 </div>
 <div className="flex flex-col">
 <span className="font-label-caps text-label-caps uppercase text-outline">Network State</span>
 <div className="flex items-center gap-space-xs mt-1">
 <span className="h-2 w-2 rounded-full bg-secondary"></span>
-<span className="font-title-sm text-title-sm text-on-surface">Consensus Synced</span>
+<span className="font-title-sm text-title-sm text-on-surface">Awaiting deployment</span>
 </div>
-<span className="font-body-sm text-body-sm text-outline">Ledger Seq: #481093</span>
+<span className="font-body-sm text-body-sm text-outline">No on-chain escrow</span>
 </div>
 </div>
 </div>
 
-<div className="bg-surface-container-lowest rounded-xl p-space-md flex items-center justify-between hover:bg-surface-container-low transition-colors cursor-pointer shadow-sm">
+<div className="mt-space-md flex flex-col gap-space-xs">
+<button className="h-10 px-space-md rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-colors disabled:opacity-60" disabled={connecting} onClick={handleWalletConnect} type="button">
+{connecting ? "Connecting..." : walletAddress ? "Reconnect Freighter" : "Connect Freighter"}
+</button>
+{walletMessage ? <p className="font-body-sm text-body-sm text-secondary" role="status">{walletMessage}</p> : null}
+</div>
+
+<div className="bg-surface-container-lowest rounded-xl p-space-md flex items-center justify-between opacity-70 shadow-sm">
 <div className="flex items-center gap-space-md">
 <div className="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
 <span className="material-symbols-outlined text-[20px]">account_balance</span>
 </div>
 <div className="flex flex-col">
 <div className="flex items-center gap-space-xs">
-<span className="font-title-sm text-title-sm text-on-surface font-semibold">Direct Bank Wire / NGN Virtual Account</span>
-<span className="font-label-caps text-label-caps text-outline bg-surface-container px-space-xs py-0.5 rounded">Apex Simulated</span>
+<span className="font-title-sm text-title-sm text-on-surface font-semibold">Bank Wire / NGN Virtual Account</span>
+<span className="font-label-caps text-label-caps text-outline bg-surface-container px-space-xs py-0.5 rounded">Not integrated</span>
 </div>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Automated virtual IBAN routing into stable reserve escrow via local fiat settlement.</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">No bank or fiat settlement provider is connected.</p>
 </div>
 </div>
 <div className="w-5 h-5 rounded-full bg-surface-container shrink-0"></div>
 </div>
 
-<div className="bg-surface-container-lowest rounded-xl p-space-md flex items-center justify-between hover:bg-surface-container-low transition-colors cursor-pointer shadow-sm">
+<div className="bg-surface-container-lowest rounded-xl p-space-md flex items-center justify-between opacity-70 shadow-sm">
 <div className="flex items-center gap-space-md">
 <div className="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
 <span className="material-symbols-outlined text-[20px]">credit_card</span>
 </div>
 <div className="flex flex-col">
-<span className="font-title-sm text-title-sm text-on-surface font-semibold">Card / Corporate Commercial Treasury Payout Rail</span>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Instant settlement via Visa Direct or Mastercard Corporate Treasury channels.</p>
+<span className="font-title-sm text-title-sm text-on-surface font-semibold">Card / Corporate Treasury Rail</span>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Card settlement is not integrated.</p>
 </div>
 </div>
 <div className="w-5 h-5 rounded-full bg-surface-container shrink-0"></div>
@@ -172,11 +196,11 @@ export default function Page() {
 <div className="flex items-center justify-between mb-space-md">
 <div className="flex flex-col">
 <span className="font-label-caps text-label-caps uppercase tracking-wider text-outline">Consensus Structure</span>
-<h2 className="font-title-md text-title-md text-on-surface font-semibold">3-Party Multisig Escrow Topology</h2>
+<h2 className="font-title-md text-title-md text-on-surface font-semibold">Client-Approved Milestone Escrow</h2>
 </div>
 <div className="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
 <span className="material-symbols-outlined text-[18px]">verified_user</span>
-<span>2-of-3 Quorum Required</span>
+<span>Client authorization required</span>
 </div>
 </div>
 
@@ -187,8 +211,8 @@ export default function Page() {
 <span className="material-symbols-outlined text-[24px]">person</span>
 </div>
 <span className="font-title-sm text-title-sm text-on-surface font-semibold">Client Authority</span>
-<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Amara Okafor</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-secondary mt-space-xs font-semibold">0x14C...9F40</span>
+<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Connected client</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-secondary mt-space-xs font-semibold">{walletAddress ? `${walletAddress.slice(0, 8)}...${walletAddress.slice(-5)}` : "Wallet not connected"}</span>
 <div className="mt-space-sm px-space-xs py-0.5 bg-surface-container-lowest rounded-full font-label-caps text-label-caps text-on-surface-variant flex items-center gap-1">
 <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span> Primary Signer
             </div>
@@ -198,11 +222,11 @@ export default function Page() {
 <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center mb-space-xs font-bold shadow-sm">
 <span className="material-symbols-outlined text-[24px]">smart_toy</span>
 </div>
-<span className="font-title-sm text-title-sm text-on-surface font-semibold">SettleFlow Arbiter</span>
-<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Automated Dispute Oracle</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant mt-space-xs font-semibold">0xSET...491A</span>
+<span className="font-title-sm text-title-sm text-on-surface font-semibold">Soroban Escrow Contract</span>
+<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Not deployed</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant mt-space-xs font-semibold">No contract ID</span>
 <div className="mt-space-sm px-space-xs py-0.5 bg-surface-container-lowest rounded-full font-label-caps text-label-caps text-on-surface-variant flex items-center gap-1">
-<span className="w-1.5 h-1.5 rounded-full bg-secondary"></span> Automated Co-Signer
+<span className="w-1.5 h-1.5 rounded-full bg-outline"></span> No arbiter implemented
             </div>
 </div>
 
@@ -211,8 +235,8 @@ export default function Page() {
 <span className="material-symbols-outlined text-[24px]">storefront</span>
 </div>
 <span className="font-title-sm text-title-sm text-on-surface font-semibold">Contractor Payee</span>
-<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Nexus Labs Engineering</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant mt-space-xs font-semibold">0xBE9...73C1</span>
+<span className="font-label-caps text-label-caps text-outline uppercase mt-0.5">Provider recipient</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant mt-space-xs font-semibold">Address not configured</span>
 <div className="mt-space-sm px-space-xs py-0.5 bg-surface-container-lowest rounded-full font-label-caps text-label-caps text-on-surface-variant flex items-center gap-1">
 <span className="w-1.5 h-1.5 rounded-full bg-outline"></span> Release Claimer
             </div>
@@ -221,7 +245,7 @@ export default function Page() {
 
 <div className="mt-space-md bg-surface-container-high/40 p-space-sm rounded-lg flex items-center gap-space-sm">
 <span className="material-symbols-outlined text-secondary text-[20px]">info</span>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Contract execution requires simultaneous signatures from either (Amara + SettleFlow Oracle upon task audit) or (Amara + Nexus Labs directly). Funds cannot be unilaterally drained.</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">The contract source supports client-authorized funding and milestone approval. Arbitration, refunds, and multi-signature quorum logic are not implemented.</p>
 </div>
 </div>
 
@@ -231,7 +255,7 @@ export default function Page() {
 <span className="font-label-caps text-label-caps uppercase tracking-wider text-outline">Release Progression</span>
 <h2 className="font-title-md text-title-md text-on-surface font-semibold">Allocated Escrow Tranches</h2>
 </div>
-<span className="font-body-sm text-body-sm text-on-surface-variant">2 Progressive Milestones</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Demo values only</span>
 </div>
 <div className="space-y-space-sm">
 
@@ -240,13 +264,13 @@ export default function Page() {
 <span className="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold flex items-center justify-center font-label-md text-label-md">01</span>
 <div className="flex flex-col">
 <span className="font-title-sm text-title-sm text-on-surface font-semibold">Initial Kickoff &amp; Architecture Blueprint</span>
-<span className="font-body-sm text-body-sm text-on-surface-variant">Releases upon System Design approval &amp; schema verification</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Example milestone; not stored on-chain</span>
 </div>
 </div>
 <div className="flex items-center gap-space-md self-end md:self-auto">
 <div className="text-right">
 <span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">₦340,000.00</span>
-<span className="block font-label-caps text-label-caps text-outline">1,368.00 XLM</span>
+<span className="block font-label-caps text-label-caps text-outline">Demo allocation</span>
 </div>
 <span className="px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-caps text-label-caps font-semibold">Kickoff Tranche</span>
 </div>
@@ -257,13 +281,13 @@ export default function Page() {
 <span className="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface font-semibold flex items-center justify-center font-label-md text-label-md">02</span>
 <div className="flex flex-col">
 <span className="font-title-sm text-title-sm text-on-surface font-semibold">Production Deployment &amp; Final Audits</span>
-<span className="font-body-sm text-body-sm text-on-surface-variant">Releases upon end-to-end integration pass &amp; staging sign-off</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Example milestone; not stored on-chain</span>
 </div>
 </div>
 <div className="flex items-center gap-space-md self-end md:self-auto">
 <div className="text-right">
 <span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-semibold">₦510,000.00</span>
-<span className="block font-label-caps text-label-caps text-outline">2,052.00 XLM</span>
+<span className="block font-label-caps text-label-caps text-outline">Demo allocation</span>
 </div>
 <span className="px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-caps text-label-caps font-semibold">Completion</span>
 </div>
@@ -276,15 +300,15 @@ export default function Page() {
 
 <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col">
 <div className="flex items-center justify-between pb-space-sm">
-<span className="font-label-caps text-label-caps uppercase tracking-wider text-outline">Escrow Deposit Total</span>
+<span className="font-label-caps text-label-caps uppercase tracking-wider text-outline">Demo Agreement Total</span>
 <span className="material-symbols-outlined text-outline text-[18px]">lock_clock</span>
 </div>
 
 <div className="mt-space-xs flex flex-col">
 <span className="font-display-hero text-display-hero text-on-surface font-bold tracking-tight">₦850,000<span className="text-headline-md font-normal text-outline">.00</span></span>
 <div className="flex items-center gap-space-xs mt-1">
-<span className="font-tabular-ledger-lg text-tabular-ledger-lg text-secondary font-semibold">3,420.00 XLM</span>
-<span className="font-label-caps text-label-caps text-outline">(Testnet Pegged @ ₦248.54/XLM)</span>
+<span className="font-tabular-ledger-lg text-tabular-ledger-lg text-secondary font-semibold">Not calculated</span>
+<span className="font-label-caps text-label-caps text-outline">No XLM/NGN rate source configured</span>
 </div>
 </div>
 
@@ -298,12 +322,12 @@ export default function Page() {
 <span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-medium">₦510,000.00</span>
 </div>
 <div className="flex items-center justify-between">
-<span className="font-body-sm text-body-sm text-on-surface-variant">Stellar Soroban Network Gas</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-secondary font-medium">0.00001 XLM</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Stellar network fee</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-secondary font-medium">Calculated at submission</span>
 </div>
 <div className="flex items-center justify-between">
-<span className="font-body-sm text-body-sm text-on-surface-variant">SettleFlow Protocol Fee</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-medium">0.00% (Subsidized)</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">SettleFlow protocol fee</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface font-medium">Not configured</span>
 </div>
 <div className="h-px bg-surface-container-highest my-space-xs"></div>
 <div className="flex items-center justify-between font-title-sm text-title-sm text-on-surface font-semibold">
@@ -315,40 +339,36 @@ export default function Page() {
 <div className="mt-space-md space-y-space-xs">
 <div className="flex items-center gap-space-xs text-on-surface-variant">
 <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
-<span className="font-body-sm text-body-sm">Immutable Soroban smart contract custody</span>
+<span className="font-body-sm text-body-sm">Contract deployment required for on-chain custody</span>
 </div>
 <div className="flex items-center gap-space-xs text-on-surface-variant">
 <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
-<span className="font-body-sm text-body-sm">Zero fiat volatility risk via on-chain peg</span>
+<span className="font-body-sm text-body-sm">No fiat or exchange-rate integration</span>
 </div>
 <div className="flex items-center gap-space-xs text-on-surface-variant">
 <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
-<span className="font-body-sm text-body-sm">Automated dispute arbitration enabled</span>
+<span className="font-body-sm text-body-sm">Dispute arbitration is not implemented</span>
 </div>
 </div>
 
 <div className="mt-space-lg flex flex-col space-y-space-sm">
 {error ? <p className="text-error font-body-sm text-body-sm" role="alert">{error}</p> : null}
-<button disabled={funding} onClick={fundEscrow} className="w-full h-12 bg-primary-container hover:bg-primary disabled:opacity-60 text-on-primary rounded-xl font-title-sm text-title-sm font-semibold flex items-center justify-center gap-space-sm shadow-md transition-all active:scale-[0.99]" id="lockEscrowBtn" type="button">
-<span className="material-symbols-outlined text-[20px]" id="lockIcon">fingerprint</span>
-<span id="btnText">Authorize &amp; Lock ₦850,000 in Escrow</span>
+<button disabled title="Requires a deployed Soroban contract and configured contract ID" className="w-full min-h-12 px-3 bg-surface-container-high text-on-surface-variant rounded-xl font-title-sm text-title-sm font-semibold flex items-center justify-center gap-space-sm cursor-not-allowed" id="lockEscrowBtn" type="button">
+<span className="material-symbols-outlined text-[20px]" id="lockIcon">lock</span>
+<span id="btnText">Funding unavailable: contract not deployed</span>
 </button>
 <p className="font-label-caps text-label-caps text-center text-outline">
-            Requires TouchID, Windows Hello, or Hardware Key Signature
+            Testnet transactions will be enabled after deployment and configuration.
           </p>
 </div>
 
-<div className="hidden mt-space-md p-space-md rounded-xl bg-surface-container text-on-surface flex flex-col space-y-space-xs" id="txFeedback">
+<div className="mt-space-md p-space-md rounded-xl bg-surface-container text-on-surface flex flex-col space-y-space-xs" id="txFeedback">
 <div className="flex items-center justify-between">
 <span className="font-title-sm text-title-sm font-semibold text-secondary flex items-center gap-1">
-<span className="material-symbols-outlined text-[18px] animate-spin">refresh</span> Broadcasting to Stellar
+<span className="material-symbols-outlined text-[18px]">info</span> On-chain integration pending
             </span>
-<span className="font-label-caps text-label-caps text-outline">Tx #982a-bc7</span>
 </div>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Submitting Soroban invocation: <code className="font-tabular-ledger-md text-secondary">vault::lock_tranche(...)</code></p>
-<div className="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden mt-1">
-<div className="bg-secondary h-full w-1/3 transition-all duration-500" id="progressFill"></div>
-</div>
+<p className="font-body-sm text-body-sm text-on-surface-variant">No transaction has been submitted. The Soroban contract has not been deployed.</p>
 </div>
 </div>
 

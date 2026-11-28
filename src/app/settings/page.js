@@ -1,11 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { connectFreighter, getTestnetXlmBalance, restoreFreighter, WALLET_STORAGE_KEY } from "@/lib/stellar-wallet";
 
 export default function Page() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [walletAddress, setWalletAddress] = useState("");
+  const [walletBalance, setWalletBalance] = useState("");
+  const [walletMessage, setWalletMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    restoreFreighter()
+      .then(async (wallet) => {
+        if (!active || !wallet) return;
+        setWalletAddress(wallet.address);
+        try {
+          const balance = await getTestnetXlmBalance(wallet.address);
+          if (active) setWalletBalance(balance);
+        } catch (balanceError) {
+          if (active) setWalletMessage(balanceError.message);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  async function handleConnectWallet() {
+    setWalletMessage("Connecting to Freighter...");
+    try {
+      const wallet = await connectFreighter();
+      const balance = await getTestnetXlmBalance(wallet.address);
+      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
+      setWalletAddress(wallet.address);
+      setWalletBalance(balance);
+      setWalletMessage("Connected to Stellar Testnet.");
+    } catch (walletError) {
+      setWalletMessage(walletError.message || "Could not connect wallet.");
+    }
+  }
+
+  async function copyWalletAddress() {
+    if (!walletAddress) {
+      setWalletMessage("Connect Freighter to load your Stellar address.");
+      return;
+    }
+    await navigator.clipboard.writeText(walletAddress);
+    setWalletMessage("Stellar address copied.");
+  }
 
   async function saveSettings() {
     setSaving(true);
@@ -250,7 +294,7 @@ export default function Page() {
 </div>
 <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps font-semibold">
 <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-            Freighter Connected
+            {walletAddress ? "Freighter Connected" : "Wallet Not Connected"}
           </span>
 </div>
 
@@ -259,7 +303,7 @@ export default function Page() {
 <div>
 <p className="font-label-caps text-label-caps text-on-primary-container uppercase tracking-wider">Testnet Escrow Balance</p>
 <div className="flex items-baseline gap-2 mt-1">
-<span className="font-tabular-ledger-lg text-tabular-ledger-lg text-white font-bold">5,200.00</span>
+<span className="font-tabular-ledger-lg text-tabular-ledger-lg text-white font-bold">{walletBalance || "--"}</span>
 <span className="font-title-sm text-title-sm text-secondary-fixed-dim">XLM</span>
 </div>
 <p className="font-body-sm text-body-sm text-on-primary-container mt-0.5">≈ ₦ 2,040,480.00 Reserved Collateral</p>
@@ -273,9 +317,9 @@ export default function Page() {
 <div className="flex items-center justify-between p-2 rounded-lg bg-black/25 backdrop-blur-sm font-tabular-ledger-md text-tabular-ledger-md">
 <div className="flex items-center gap-2 truncate">
 <span className="material-symbols-outlined text-[16px] text-secondary-fixed-dim">key</span>
-<span className="font-mono text-white text-xs truncate">GDK3W48V7M392PX9...4BB2</span>
+<span className="font-mono text-white text-xs truncate">{walletAddress || "Connect Freighter to show address"}</span>
 </div>
-<button className="p-1 text-on-primary-container hover:text-white transition-colors" title="Copy Stellar Address">
+<button aria-label="Copy Stellar address" className="p-1 text-on-primary-container hover:text-white transition-colors" onClick={copyWalletAddress} title="Copy Stellar Address" type="button">
 <span className="material-symbols-outlined text-[16px]">content_copy</span>
 </button>
 </div>
@@ -296,15 +340,16 @@ export default function Page() {
             </p>
 </div>
 </div>
+{walletMessage ? <p className="mb-space-sm font-body-sm text-body-sm text-on-surface-variant" role="status">{walletMessage}</p> : null}
 <div className="grid grid-cols-2 gap-space-sm pt-space-xs">
-<button className="py-2 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors flex items-center justify-center gap-1">
+<button className="py-2 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors flex items-center justify-center gap-1" onClick={handleConnectWallet} type="button">
 <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
-            Switch Wallet
+            {walletAddress ? "Switch Wallet" : "Connect Wallet"}
           </button>
-<button className="py-2 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors flex items-center justify-center gap-1">
+<a className="py-2 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors flex items-center justify-center gap-1" href={walletAddress ? `https://stellar.expert/explorer/testnet/account/${walletAddress}` : "https://stellar.expert/explorer/testnet"} rel="noreferrer" target="_blank">
 <span className="material-symbols-outlined text-[16px]">open_in_new</span>
             Stellar Expert
-          </button>
+          </a>
 </div>
 </section>
 

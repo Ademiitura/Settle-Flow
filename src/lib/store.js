@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 
@@ -6,6 +7,7 @@ const baseDir = process.env.VERCEL ? os.tmpdir() : process.cwd();
 const dataFile = path.join(baseDir, ".data", "settleflow.json");
 
 const initialData = {
+  accounts: [],
   user: {
     name: "Amara Okafor",
     email: "treasury@okaforcapital.ng",
@@ -70,6 +72,8 @@ export async function readStore() {
 
 export async function writeStore(data) {
   await ensureStore();
-  await fs.writeFile(dataFile, JSON.stringify(data, null, 2), "utf8");
+  const temporaryFile = `${dataFile}.${randomUUID()}.tmp`;
+  await fs.writeFile(temporaryFile, JSON.stringify(data, null, 2), "utf8");
+  await fs.rename(temporaryFile, dataFile);
   return data;
 }

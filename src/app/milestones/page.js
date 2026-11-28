@@ -21,7 +21,7 @@ export default function Page() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Milestone action failed.");
-      setStatusMessage(action === "approve" ? "Settlement dispatched successfully." : "Milestone action submitted.");
+      setStatusMessage("Demo milestone action saved locally; no Stellar transaction was submitted.");
       if (action !== "revision") router.push("/payments");
     } catch (error) {
       setStatusMessage(error.message);
@@ -372,7 +372,7 @@ export default function Page() {
 </button>
 </div>
 <p className="font-body-sm text-body-sm text-outline text-center leading-tight pt-space-xs">
-          Approval immediately executes the smart contract on Stellar Testnet and transfers funds to Kenechukwu Studio.
+          Milestone release is unavailable until the Soroban escrow contract is deployed and configured. No funds are transferred from this demo.
         </p>
 </div>
 

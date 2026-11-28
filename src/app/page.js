@@ -2,36 +2,73 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { connectFreighter, restoreFreighter, WALLET_STORAGE_KEY } from "@/lib/stellar-wallet";
 
 export default function Page() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [authMode, setAuthMode] = useState("signin");
+  const [role, setRole] = useState("client");
+  const [showPassword, setShowPassword] = useState(false);
+  const [walletAddress, setWalletAddress] = useState("");
+  const [walletMessage, setWalletMessage] = useState("");
 
-  async function handleLogin(event) {
+  useEffect(() => {
+    let active = true;
+    restoreFreighter()
+      .then((wallet) => {
+        if (active && wallet) setWalletAddress(wallet.address);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  async function handleAuth(event) {
     event.preventDefault();
     setLoading(true);
     setError("");
     const form = new FormData(event.currentTarget);
+    const password = String(form.get("password") || "");
+    if (authMode === "register" && password.length < 10) {
+      setError("Use a password with at least 10 characters.");
+      setLoading(false);
+      return;
+    }
     try {
       const response = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          action: authMode === "register" ? "register" : "signin",
+          name: form.get("name"),
           email: form.get("email"),
-          password: form.get("password"),
-          role: form.get("role"),
+          password,
+          role,
         }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Sign in failed.");
+      if (!response.ok) throw new Error(data.error || "Account request failed.");
       localStorage.setItem("settleflow-session", JSON.stringify(data));
       router.push(data.user.role === "provider" ? "/provider-dashboard" : "/client-dashboard");
-    } catch (loginError) {
-      setError(loginError.message);
+    } catch (authError) {
+      setError(authError.message || "Account request failed.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleWalletConnect() {
+    setWalletMessage("Connecting to Freighter...");
+    setError("");
+    try {
+      const wallet = await connectFreighter();
+      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
+      setWalletAddress(wallet.address);
+      setWalletMessage(`Connected to ${wallet.network}. This connects your wallet; it does not sign in or move funds.`);
+    } catch (walletError) {
+      setWalletMessage(walletError.message || "Could not connect wallet.");
     }
   }
 
@@ -55,7 +92,7 @@ export default function Page() {
 
 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest shadow-sm">
 <span className="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
-<span className="font-label-md text-label-md text-on-surface">Stellar Testnet: <span className="text-secondary font-tabular-ledger-md text-tabular-ledger-md">Consensus Synced</span></span>
+          <span className="font-label-md text-label-md text-on-surface">Stellar Testnet: <span className="text-secondary font-tabular-ledger-md text-tabular-ledger-md">{walletAddress ? "Wallet connected" : "Wallet not connected"}</span></span>
 <span className="material-symbols-outlined text-secondary text-[16px]">verified_user</span>
 </div>
 </div>
@@ -72,15 +109,15 @@ export default function Page() {
 <span className="font-body-sm text-body-sm text-on-surface-variant">Zero-Trust Settlement</span>
 </div>
 <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Work delivered. Payments secured.</h1>
-<p className="font-body-md text-body-md text-on-surface-variant mt-1">Trust verified through algorithmic consensus and milestone escrows.</p>
+<p className="font-body-md text-body-md text-on-surface-variant mt-1">A local demo for milestone agreements and Stellar Testnet wallet workflows.</p>
 </div>
 
 <div className="flex p-1 bg-surface-container-low rounded-lg mb-space-lg" id="mode-switcher-container">
-<button className="flex-1 py-2 px-3 rounded text-center font-title-sm text-title-sm transition-all duration-150 bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-2" id="tab-signin-btn" type="button">
+<button aria-pressed={authMode === "signin"} onClick={() => { setAuthMode("signin"); setError(""); }} className={`flex-1 py-2 px-3 rounded text-center font-title-sm text-title-sm transition-all duration-150 flex items-center justify-center gap-2 ${authMode === "signin" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`} id="tab-signin-btn" type="button">
 <span className="material-symbols-outlined text-[18px]">lock_open</span>
             Sign In
           </button>
-<button className="flex-1 py-2 px-3 rounded text-center font-title-sm text-title-sm transition-all duration-150 text-on-surface-variant hover:text-primary flex items-center justify-center gap-2" id="tab-signup-btn" type="button">
+<button aria-pressed={authMode === "register"} onClick={() => { setAuthMode("register"); setError(""); }} className={`flex-1 py-2 px-3 rounded text-center font-title-sm text-title-sm transition-all duration-150 flex items-center justify-center gap-2 ${authMode === "register" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`} id="tab-signup-btn" type="button">
 <span className="material-symbols-outlined text-[18px]">person_add</span>
             Create Account
           </button>
@@ -90,40 +127,40 @@ export default function Page() {
 <label className="block font-label-md text-label-md text-on-surface-variant mb-space-xs uppercase tracking-wider">Select Institutional Persona</label>
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" id="role-selector-group">
 
-<Link className="p-3 text-left rounded-lg bg-surface-container-high transition-all flex flex-col justify-between group" id="role-client-card" href="/client-dashboard">
+<button aria-pressed={role === "client"} className={`p-3 text-left rounded-lg transition-all flex flex-col justify-between group ${role === "client" ? "bg-surface-container-high" : "bg-surface-container-low hover:bg-surface-container"}`} id="role-client-card" onClick={() => setRole("client")} type="button">
 <div className="flex items-start justify-between mb-2">
 <div className="w-8 h-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center">
 <span className="material-symbols-outlined text-[18px]">domain</span>
 </div>
-<span className="material-symbols-outlined text-secondary text-[20px]" id="role-client-check" style={{"fontVariationSettings": "'FILL' 1"}}>check_circle</span>
+<span className={`material-symbols-outlined text-[20px] ${role === "client" ? "text-secondary" : "text-outline-variant"}`} id="role-client-check">{role === "client" ? "check_circle" : "radio_button_unchecked"}</span>
 </div>
 <div>
 <p className="font-title-sm text-title-sm text-primary font-semibold">Client Organization</p>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Funding escrows, setting verifiable milestones, and hiring talent.</p>
 </div>
-</Link>
+</button>
 
-<Link className="p-3 text-left rounded-lg bg-surface-container-low transition-all flex flex-col justify-between group hover:bg-surface-container" id="role-provider-card" type="button" href="/provider-dashboard">
+<button aria-pressed={role === "provider"} className={`p-3 text-left rounded-lg transition-all flex flex-col justify-between group ${role === "provider" ? "bg-surface-container-high" : "bg-surface-container-low hover:bg-surface-container"}`} id="role-provider-card" onClick={() => setRole("provider")} type="button">
 <div className="flex items-start justify-between mb-2">
 <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
 <span className="material-symbols-outlined text-[18px]">engineering</span>
 </div>
-<span className="material-symbols-outlined text-outline-variant text-[20px]" id="role-provider-check">radio_button_unchecked</span>
+<span className={`material-symbols-outlined text-[20px] ${role === "provider" ? "text-secondary" : "text-outline-variant"}`} id="role-provider-check">{role === "provider" ? "check_circle" : "radio_button_unchecked"}</span>
 </div>
 <div>
 <p className="font-title-sm text-title-sm text-primary font-semibold">Service Provider</p>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Delivering work packages, submitting proofs, and claiming payouts.</p>
 </div>
-</Link>
+</button>
 </div>
 <div className="mt-2 text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1.5" id="role-context-helper">
 <span className="material-symbols-outlined text-secondary text-[16px]">info</span>
-<span>Client profile enables smart treasury deposits and automated milestone approvals.</span>
+<span>{role === "client" ? "Client profile enables agreement creation and escrow funding." : "Provider profile enables agreement review and milestone submissions."}</span>
 </div>
 </div>
 
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm mb-space-lg">
-<button className="h-10 px-4 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-title-sm text-title-sm flex items-center justify-center gap-2 transition-colors" type="button">
+<button aria-disabled="true" className="h-10 px-4 rounded-lg bg-surface-container-low text-primary/60 font-title-sm text-title-sm flex items-center justify-center gap-2 cursor-not-allowed" disabled title="Google sign-in is not configured" type="button">
 <svg className="w-4 h-4" viewBox="0 0 24 24">
 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
@@ -132,11 +169,12 @@ export default function Page() {
 </svg>
 <span className="truncate">Continue with Google</span>
 </button>
-<button className="h-10 px-4 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim font-title-sm text-title-sm flex items-center justify-center gap-2 transition-colors" type="button">
+<button className="h-10 px-4 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim font-title-sm text-title-sm flex items-center justify-center gap-2 transition-colors" onClick={handleWalletConnect} type="button">
 <span className="material-symbols-outlined text-[18px] text-on-tertiary-fixed-variant">account_balance_wallet</span>
-<span className="truncate">Freighter Wallet (Testnet)</span>
+<span className="truncate">{walletAddress ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : "Connect Freighter (Testnet)"}</span>
 </button>
 </div>
+{walletMessage ? <p className="mb-space-md font-body-sm text-body-sm text-on-surface-variant" role="status">{walletMessage}</p> : null}
 
 <div className="flex items-center gap-space-md mb-space-lg">
 <div className="h-[1px] flex-1 bg-surface-container-highest"></div>
@@ -144,8 +182,12 @@ export default function Page() {
 <div className="h-[1px] flex-1 bg-surface-container-highest"></div>
 </div>
 
-<form className="space-y-space-md" id="auth-form" onSubmit={handleLogin}>
-<input name="role" type="hidden" defaultValue="client" />
+<form className="space-y-space-md" id="auth-form" onSubmit={handleAuth}>
+{authMode === "register" ? <div>
+<label className="block font-label-md text-label-md text-on-surface mb-1" htmlFor="account-name">Full name</label>
+<input autoComplete="name" className="w-full h-[40px] px-3 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface shadow-sm" id="account-name" name="name" placeholder="Your name" required type="text" />
+</div> : null}
+<input name="role" type="hidden" value={role} readOnly />
 
 <div className="hidden" id="field-org">
 <label className="block font-label-md text-label-md text-on-surface mb-1" htmlFor="org-name">
@@ -168,13 +210,13 @@ export default function Page() {
 <div>
 <div className="flex items-center justify-between mb-1">
 <label className="font-label-md text-label-md text-on-surface" htmlFor="password-input">Master Security Phrase or Password</label>
-<a className="font-body-sm text-body-sm text-secondary hover:text-secondary-container transition-colors" href="#" id="link-forgot">Forgot key?</a>
+<button className="font-body-sm text-body-sm text-secondary hover:text-secondary-container transition-colors" id="link-forgot" onClick={() => setError("Password recovery is not configured for local demo accounts.")} type="button">Forgot password?</button>
 </div>
 <div className="relative">
 <span className="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">lock</span>
-<input name="password" className="w-full h-[40px] pl-10 pr-10 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="password-input" placeholder="••••••••••••" required={true} type="password" />
-<button className="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" type="button">
-<span className="material-symbols-outlined text-[18px]" id="password-eye-icon">visibility</span>
+<input autoComplete={authMode === "register" ? "new-password" : "current-password"} name="password" className="w-full h-[40px] pl-10 pr-10 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="password-input" placeholder={authMode === "register" ? "At least 10 characters" : "Your password"} required type={showPassword ? "text" : "password"} />
+<button aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" onClick={() => setShowPassword((visible) => !visible)} type="button">
+<span className="material-symbols-outlined text-[18px]" id="password-eye-icon">{showPassword ? "visibility_off" : "visibility"}</span>
 </button>
 </div>
 </div>
@@ -199,9 +241,10 @@ export default function Page() {
 </label>
 </div>
 
+{authMode === "register" ? <p className="font-body-sm text-body-sm text-on-surface-variant">Demo account data is stored locally. Do not reuse a real password.</p> : null}
 {error ? <p className="text-error font-body-sm text-body-sm" role="alert">{error}</p> : null}
 <button disabled={loading} className="w-full h-[42px] rounded-lg bg-primary-container hover:bg-primary disabled:opacity-60 text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm transition-all" id="btn-submit-action" type="submit">
-<span id="btn-action-text">{loading ? "Authorizing..." : "Authorize & Access Dashboard"}</span>
+<span id="btn-action-text">{loading ? "Please wait..." : authMode === "register" ? "Create Account" : "Sign In"}</span>
 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
 </button>
 </form>
@@ -209,8 +252,8 @@ export default function Page() {
 
 <div className="mt-space-lg pt-space-md bg-surface-container-low rounded-lg p-3 text-center">
 <p className="font-body-sm text-body-sm text-on-surface-variant" id="switcher-footer-text">
-          Don&apos;t have an institutional escrow workspace?
-          <button className="text-secondary font-semibold hover:underline ml-1" type="button">Create Account</button>
+          {authMode === "register" ? "Already have an account?" : "Don't have an account?"}
+          <button className="text-secondary font-semibold hover:underline ml-1" onClick={() => { setAuthMode(authMode === "register" ? "signin" : "register"); setError(""); }} type="button">{authMode === "register" ? "Sign In" : "Create Account"}</button>
 </p>
 </div>
 </div>
@@ -226,7 +269,7 @@ export default function Page() {
 </div>
 <span className="font-title-sm text-title-sm text-primary">Stellar Smart Escrow Matrix</span>
 </div>
-<span className="font-label-caps text-label-caps px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary">SOROBAN READY</span>
+<span className="font-label-caps text-label-caps px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary">SAMPLE DATA</span>
 </div>
 
 <div className="space-y-space-sm mb-space-md">
@@ -288,7 +331,7 @@ export default function Page() {
 <div>
 <p className="font-title-sm text-title-sm text-primary font-semibold">Institutional Grade Sovereign Security</p>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-              256-bit AES encryption • Stellar smart contract escrow protection • AI-audited binding agreements • Multi-party ECDSA signatures.
+              Local demo workspace. Stellar wallet connection is available on Testnet; escrow transactions require a deployed contract.
             </p>
 </div>
 </div>

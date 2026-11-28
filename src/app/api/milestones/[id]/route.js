@@ -8,6 +8,12 @@ export async function POST(request, { params }) {
   if (!["approve", "revision", "dispute"].includes(body.action)) {
     return NextResponse.json({ error: "Invalid milestone action." }, { status: 400 });
   }
+  if (body.action === "approve") {
+    return NextResponse.json(
+      { error: "On-chain milestone release is unavailable because the Soroban escrow contract has not been deployed." },
+      { status: 503 },
+    );
+  }
 
   const store = await readStore();
   for (const contract of store.contracts) {
