@@ -47,3 +47,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Deployed Stellar Testnet Contract
+- **Contract ID:** `CAC4TCT3WUUTOW7Q2WTEWJRWC4CAQ3F62PUMBTKEN7ADGSCNZXDWHKPW`
+- **Network:** Stellar Testnet
+- **Native XLM SAC:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+
