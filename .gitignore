@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local application data
+/.data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Rust / Soroban build artifacts
+**/target/

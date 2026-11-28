@@ -16,6 +16,19 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Application backend
+
+SettleFlow uses Next.js Route Handlers for the MVP API:
+
+- `POST /api/auth` creates a demo session for client/provider login
+- `GET|POST /api/contracts` lists or creates agreements
+- `POST /api/escrow` funds an agreement escrow
+- `POST /api/milestones/[id]` approves, requests revisions for, or disputes a milestone
+- `GET|PUT /api/settings` reads and updates profile preferences
+- `GET|PATCH /api/notifications` lists and dismisses notifications
+
+The current MVP stores application state in `.data/settleflow.json`. `.data/` is gitignored. For production, replace the file store with PostgreSQL and add real authentication, encrypted wallet key custody, Stellar/Soroban integration, audit logs, and secret/webhook infrastructure.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
