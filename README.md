@@ -1,55 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+SettleFlow
 
-## Getting Started
+Work delivered. Payments secured. Trust verified.
 
-First, run the development server:
+SettleFlow is a milestone-based escrow platform designed to protect clients and service providers working across borders. It allows clients to fund agreements securely, providers to submit deliverables, and payments to be released according to agreed conditions.
 
-```bash
+Live Demo
+
+Website: https://settleflow-psi.vercel.app
+
+How It Works
+
+1. Create an Agreement – A client creates an agreement with a provider, defining the amount and milestones.
+2. Fund Escrow – The client deposits funds into the escrow workflow.
+3. Submit Work – The provider submits the agreed deliverables.
+4. Review & Approve – The client reviews the submission and approves it or raises a dispute.
+5. Settlement – Funds are released or handled according to the agreed dispute-resolution process.
+
+Tech Stack
+
+- Frontend: Next.js
+- Backend: Next.js Route Handlers
+- Blockchain: Stellar
+- Smart Contracts: Soroban
+- Network: Stellar Testnet
+
+Application API
+
+The MVP uses Next.js Route Handlers:
+
+Endpoint| Function
+"POST /api/auth"| Demo client/provider authentication
+"GET /api/contracts"| List agreements
+"POST /api/contracts"| Create agreements
+"POST /api/escrow"| Fund agreement escrow
+"POST /api/milestones/[id]"| Approve, request revisions or dispute milestones
+"GET /api/settings"| Retrieve preferences
+"PUT /api/settings"| Update preferences
+"GET /api/notifications"| Retrieve notifications
+"PATCH /api/notifications"| Dismiss notifications
+
+Stellar Testnet Deployment
+
+- Network: Stellar Testnet
+- Soroban Contract ID: "CAC4TCT3WUUTOW7Q2WTEWJRWC4CAQ3F62PUMBTKEN7ADGSCNZXDWHKPW"
+- Native XLM SAC: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+
+Local Development
+
+Clone the repository:
+
+git clone Ademiitura/web3Nova-buildathon
+cd settleflow-frontend
+
+Install dependencies:
+
+npm install
+
+Start the development server:
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open "http://localhost:3000" (http://localhost:3000).
 
-## Application backend
+Current MVP Limitations
 
-SettleFlow uses Next.js Route Handlers for the MVP API:
+The current application uses a local JSON file (".data/settleflow.json") for application-state persistence. This directory is gitignored.
 
-- `POST /api/auth` creates a demo session for client/provider login
-- `GET|POST /api/contracts` lists or creates agreements
-- `POST /api/escrow` funds an agreement escrow
-- `POST /api/milestones/[id]` approves, requests revisions for, or disputes a milestone
-- `GET|PUT /api/settings` reads and updates profile preferences
-- `GET|PATCH /api/notifications` lists and dismisses notifications
+The MVP uses demo authentication. Production deployment would require persistent database infrastructure, secure authentication, wallet security, comprehensive transaction verification, audit logging and additional security controls.
 
-The current MVP stores application state in `.data/settleflow.json`. `.data/` is gitignored. For production, replace the file store with PostgreSQL and add real authentication, encrypted wallet key custody, Stellar/Soroban integration, audit logs, and secret/webhook infrastructure.
+Project
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Deployed Stellar Testnet Contract
-- **Contract ID:** `CAC4TCT3WUUTOW7Q2WTEWJRWC4CAQ3F62PUMBTKEN7ADGSCNZXDWHKPW`
-- **Network:** Stellar Testnet
-- **Native XLM SAC:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+Built for Build Beyond Borders, a Web3Nova × Stellar hackathon focused on building practical solutions using the Stellar ecosystem.
 
