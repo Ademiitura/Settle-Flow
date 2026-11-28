@@ -1,6 +1,40 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Page() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+          role: form.get("role"),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Sign in failed.");
+      localStorage.setItem("settleflow-session", JSON.stringify(data));
+      router.push(data.user.role === "provider" ? "/provider-dashboard" : "/client-dashboard");
+    } catch (loginError) {
+      setError(loginError.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <>
       <main className="min-h-screen w-full flex items-center justify-center p-gutter bg-surface-container-low"><div className="flex flex-col w-full max-w-[1140px] mx-auto py-space-md sm:py-space-xl px-gutter-sm sm:px-gutter">
@@ -110,7 +144,8 @@ export default function Page() {
 <div className="h-[1px] flex-1 bg-surface-container-highest"></div>
 </div>
 
-<form className="space-y-space-md" id="auth-form">
+<form className="space-y-space-md" id="auth-form" onSubmit={handleLogin}>
+<input name="role" type="hidden" defaultValue="client" />
 
 <div className="hidden" id="field-org">
 <label className="block font-label-md text-label-md text-on-surface mb-1" htmlFor="org-name">
@@ -126,7 +161,7 @@ export default function Page() {
 <label className="block font-label-md text-label-md text-on-surface mb-1" htmlFor="work-email">Institutional Work Email</label>
 <div className="relative">
 <span className="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">alternate_email</span>
-<input className="w-full h-[40px] pl-10 pr-3 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="work-email" placeholder="treasury@settleflow.io" required={true} type="email" />
+<input name="email" className="w-full h-[40px] pl-10 pr-3 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="work-email" placeholder="treasury@settleflow.io" required={true} type="email" />
 </div>
 </div>
 
@@ -137,7 +172,7 @@ export default function Page() {
 </div>
 <div className="relative">
 <span className="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">lock</span>
-<input className="w-full h-[40px] pl-10 pr-10 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="password-input" placeholder="••••••••••••" required={true} type="password" />
+<input name="password" className="w-full h-[40px] pl-10 pr-10 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="password-input" placeholder="••••••••••••" required={true} type="password" />
 <button className="absolute right-3 top-2.5 text-on-surface-variant hover:text-on-surface" type="button">
 <span className="material-symbols-outlined text-[18px]" id="password-eye-icon">visibility</span>
 </button>
@@ -164,10 +199,11 @@ export default function Page() {
 </label>
 </div>
 
-<Link className="w-full h-[42px] rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm transition-all" id="btn-submit-action" href="/client-dashboard">
-<span id="btn-action-text">Authorize &amp; Access Dashboard</span>
+{error ? <p className="text-error font-body-sm text-body-sm" role="alert">{error}</p> : null}
+<button disabled={loading} className="w-full h-[42px] rounded-lg bg-primary-container hover:bg-primary disabled:opacity-60 text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm transition-all" id="btn-submit-action" type="submit">
+<span id="btn-action-text">{loading ? "Authorizing..." : "Authorize & Access Dashboard"}</span>
 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-</Link>
+</button>
 </form>
 </div>
 
