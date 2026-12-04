@@ -43,8 +43,8 @@ The MVP exposes the following Next.js Route Handler endpoints:
 | `POST /api/contracts` | Create agreements |
 | `POST /api/escrow` | Escrow funding workflow (disabled while contract is undeployed) |
 | `POST /api/milestones/[id]` | Approve, request revisions, or dispute milestones |
-| `GET /api/auth/session` | Retrieve current session account |\n| `POST /api/auth/logout` | Revoke current session and clear cookie |\n| `GET /api/settings` | Retrieve preferences |
-| `PUT /api/settings` | Update phone and preferences (account email is read-only) |\n| `GET /api/notifications` | Retrieve notifications |
+| `GET /api/auth/session` | Retrieve current session account |\n| `POST /api/auth/logout` | Revoke current session and clear cookie |\n| `GET /api/auth/session` | Retrieve current session account |\n| `POST /api/auth/logout` | Revoke current session and clear cookie |\n| `GET /api/settings` | Retrieve preferences |
+| `PUT /api/settings` | Update phone and preferences (account email is read-only) |\n| `PUT /api/settings` | Update phone and preferences (account email is read-only) |\n| `GET /api/notifications` | Retrieve notifications |
 | `PATCH /api/notifications` | Dismiss notifications |
 
 ## Stellar Testnet Notes
