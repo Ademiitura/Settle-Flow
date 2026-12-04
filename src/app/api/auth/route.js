@@ -63,6 +63,18 @@ export async function POST(request) {
     const passwordHash = (await scrypt(password, salt, 64)).toString("hex");
     account = { id: randomUUID(), name, email, role, salt, passwordHash };
     store.accounts.push(account);
+    // Associate seeded demo records only when a new account's display name matches.
+    store.contracts ||= [];
+    for (const contract of store.contracts) {
+      if (!contract.clientAccountId && role === "client" && contract.client === name) contract.clientAccountId = account.id;
+      if (!contract.providerAccountId && role === "provider" && contract.provider === name) contract.providerAccountId = account.id;
+    }
+    for (const notification of store.notifications || []) {
+      if (!notification.accountId && role === "client" && notification.id === "notification-m2" &&
+          store.contracts.some((contract) => contract.clientAccountId === account.id && (contract.milestones || []).some((milestone) => milestone.id === "m2"))) {
+        notification.accountId = account.id;
+      }
+    }
   } else {
     account = store.accounts.find((entry) => entry.email === email);
     if (!account) {
