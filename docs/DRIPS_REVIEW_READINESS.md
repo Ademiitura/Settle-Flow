@@ -11,7 +11,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] README preserves the Web3Nova × Stellar hackathon attribution.
 - [x] README points contributors to setup and contribution guidance.
 - [x] CONTRIBUTING describes the current review status without implying approval.
-- [ ] Maintainer reviews and decides whether a repository license can be added. Do not add one without confirming project/team ownership and licensing rights.
+- [ ] Maintainer selects and approves the repository license after confirming project/team ownership and licensing rights.
 
 ## Candidate issue quality
 
@@ -26,8 +26,9 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] CONTRIBUTING includes local setup instructions.
 - [x] Pull request expectations and safe security-report handling are documented.
 - [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
-- [ ] Run setup and available checks from a clean checkout and record exact results.
-- [ ] Ensure CI is green or clearly document blocking failures before submission.
+- [x] CI workflow ran from a clean checkout on the current PR head and completed successfully (npm ci, lint, build).
+- [x] CI is green for the current draft PR head; see [GitHub Actions run #11](https://github.com/Ademiitura/Settle-Flow/actions/runs/47376380188).
+- [ ] Maintainer should still run local setup/checks and confirm the hosted demo behavior.
 
 ## Honest technical status
 
