@@ -11,7 +11,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] README preserves the Web3Nova × Stellar hackathon attribution.
 - [x] README points contributors to setup and contribution guidance.
 - [x] CONTRIBUTING describes the current review status without implying approval.
-- [ ] Maintainer selects and approves the repository license after confirming project/team ownership and licensing rights.
+- [x] MIT License added after maintainer approval; confirm project/team ownership and licensing rights are in order.
 
 ## Candidate issue quality
 
