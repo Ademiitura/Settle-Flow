@@ -25,7 +25,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 
 - [x] CONTRIBUTING includes local setup instructions.
 - [x] Pull request expectations and safe security-report handling are documented.
-- [x] Bug report and feature request templates are available.
+- [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
 - [ ] Run setup and available checks from a clean checkout and record exact results.
 - [ ] Ensure CI is green or clearly document blocking failures before submission.
 
@@ -44,6 +44,15 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 3. Wait for the program organizers' decision; update this repository's status only after an official decision.
 4. If approved, select candidate issues in the Drips maintainer dashboard, set complexity there, and follow the official application/assignment workflow.
 5. Do not apply official Wave labels manually before approval.
+
+## Current candidate issue set
+
+- [Candidate #3 — Review and test starter Supabase schema](https://github.com/Ademiitura/Settle-Flow/issues/3)
+- [Candidate #4 — API authorization tests](https://github.com/Ademiitura/Settle-Flow/issues/4)
+- [Candidate #5 — Authentication architecture](https://github.com/Ademiitura/Settle-Flow/issues/5)
+- [Candidate #6 — Durable API storage](https://github.com/Ademiitura/Settle-Flow/issues/6)
+- [Candidate #7 — CI verification](https://github.com/Ademiitura/Settle-Flow/issues/7)
+- [Candidate #8 — Sample-data transparency](https://github.com/Ademiitura/Settle-Flow/issues/8)
 
 ## Sources
 
