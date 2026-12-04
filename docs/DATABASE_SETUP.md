@@ -1,27 +1,19 @@
 # Database setup (contributor preview)
 
-SettleFlow is moving from its local JSON store to Supabase PostgreSQL. This
-schema is a foundation only: API handlers still need to be migrated and
-verified before the hosted app uses it.
+SettleFlow is considering Supabase PostgreSQL as durable storage. The migration is a schema proposal only: runtime API handlers still read/write the local JSON store, so the hosted application is not database-backed.
 
-## Prepare a Supabase project
+## Schema review
 
-1. Create a Supabase project for development (do not use real financial data).
-2. In the Supabase SQL Editor, apply
-   `supabase/migrations/202612040001_initial_schema.sql`.
-3. Copy the project URL and service-role key into a local `.env.local` file
-   using `.env.example` as a reference.
-4. Keep the service-role key private. It must never be prefixed with
-   `NEXT_PUBLIC_`, committed, or placed in browser-side code.
-5. Do not switch the deployed app to this database until the API migration,
-   account/session handling, ownership checks, and tests are complete.
+1. Create a disposable Supabase project for development; do not use real financial data.
+2. Review `supabase/migrations/202612040001_initial_schema.sql` against a fresh project.
+3. The schema currently follows the app-managed account/session model used by the demo auth route. Do not apply the removed Supabase Auth `profiles` proposal alongside it; these models are incompatible without a planned migration.
+4. Keep any service-role key private. Never prefix it with `NEXT_PUBLIC_`, commit it, or place it in browser-side code.
+5. Do not switch the deployed app to this database until API migration, session persistence, per-resource ownership checks, validation, and automated tests are complete.
 
 ## Current limitations
 
-- The existing application still reads/writes its local JSON store.
-- This migration does not automatically move existing demo data.
-- RLS is enabled and currently has no browser-facing policies; the intended
-  first integration is server-only access after explicit session and ownership
-  verification.
-- The schema does not enable escrow funding or imply that a Soroban contract
-  has been deployed.
+- The app still reads/writes `.data/settleflow.json`; it does not use Supabase.
+- This schema does not migrate existing demo data.
+- RLS is enabled as a baseline. Server-side authorization must still be implemented and verified.
+- App-managed accounts and sessions stored in JSON are ephemeral on Vercel and are not durable or multi-instance safe.
+- This proposal does not enable escrow funding or claim Soroban contract deployment.
