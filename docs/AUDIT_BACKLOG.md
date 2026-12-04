@@ -1,6 +1,6 @@
 # SettleFlow MVP Audit Backlog
 
-This is a prioritized **proposal** based on a static source review. Items are recommendations for discussion; they are not GitHub issues and have not been implemented. The review did not include runtime tests, deployment validation, an external security audit, or a full threat model.
+This is a prioritized **proposal** based on a static source review. Items are proposals tracked by GitHub issues where noted. Implementation and verification are still in progress. The review did not include runtime tests, deployment validation, an external security audit, or a full threat model.
 
 ## P0 — Before handling real users or funds
 
@@ -16,6 +16,8 @@ This is a prioritized **proposal** based on a static source review. Items are re
 **Acceptance criteria:** Each sensitive endpoint rejects requests without a valid session and rejects attempts to access or mutate another user's resources. Automated tests cover both permitted and forbidden cases.
 
 ### Define the production data and authentication architecture
+
+**Tracking:** [Issue #3](https://github.com/Ademiitura/Settle-Flow/issues/3) reviews the starter Supabase schema; [Issue #5](https://github.com/Ademiitura/Settle-Flow/issues/5) covers Supabase Auth; [Issue #6](https://github.com/Ademiitura/Settle-Flow/issues/6) covers API migration. A starter SQL schema is on the security branch, not yet wired into runtime APIs.
 **Concern:** The MVP persists state in a local JSON file. Hosted /tmp persistence is temporary and instance-local, so it is not durable or appropriate for multi-instance production use.
 
 **Proposed work:** Select a persistent database and a mature authentication solution; document migrations, backups, data retention, and environment configuration before implementing production mode.
@@ -25,6 +27,8 @@ This is a prioritized **proposal** based on a static source review. Items are re
 ## P1 — Demo transparency and validation
 
 ### Clearly mark simulated/demo dashboard content
+
+**Tracking:** [Issue #8](https://github.com/Ademiitura/Settle-Flow/issues/8) scopes the sample-data transparency update.
 **Concern:** Some dashboard screens include hardcoded sample records, balances, transaction references, contract details, or status copy. These may be mistaken for live chain activity.
 
 **Proposed work:** Label sample data as demo content and distinguish wallet balance reads from contract execution. Keep the not-deployed contract status visible in relevant views.
@@ -32,6 +36,8 @@ This is a prioritized **proposal** based on a static source review. Items are re
 **Acceptance criteria:** The UI does not imply a Soroban escrow transaction or settlement occurred unless verified from the deployed contract/network.
 
 ### Add JavaScript API tests
+
+**Tracking:** [Issue #4](https://github.com/Ademiitura/Settle-Flow/issues/4) defines the authorization test work.
 **Concern:** The package scripts reviewed did not expose a JavaScript test command.
 
 **Proposed work:** Add test tooling and route-level tests covering validation, state behavior, error responses, and authorization after the auth model is defined.
@@ -39,6 +45,8 @@ This is a prioritized **proposal** based on a static source review. Items are re
 **Acceptance criteria:** A documented test command exists and covers the primary route behaviors, including failure cases.
 
 ### Add CI checks
+
+**Tracking:** [Issue #7](https://github.com/Ademiitura/Settle-Flow/issues/7) asks contributors to verify the initial CI workflow.
 **Proposed work:** Add a GitHub Actions workflow for appropriate lint/build checks and Rust/Soroban contract tests, using documented versions and safe configuration.
 
 **Acceptance criteria:** CI runs on pull requests and pushes; failures block approval by project policy. No credentials are stored in workflow files.
