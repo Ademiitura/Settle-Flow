@@ -42,8 +42,8 @@ Verify lint/build workflow, version pinning, PR triggers, and failure behavior. 
 ### Improve contributor onboarding
 Keep contributor guidance clear about the demo state, missing persistence integration, and un-deployed escrow.
 
-### Decide on a repository license
-The owner must choose a license after considering ownership and hackathon/team agreements. Do not add one automatically.
+### Confirm repository licensing rights
+MIT License is present following maintainer approval. Confirm project/team ownership and licensing rights, including any hackathon agreements, before treating the licensing decision as final.
 
 ## Review boundaries
 
