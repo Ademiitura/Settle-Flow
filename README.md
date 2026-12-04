@@ -8,9 +8,9 @@ SettleFlow is a milestone-based escrow platform concept designed to help clients
 
 ## Drips Review Preparation
 
-This repository is being organized for submission and review. The GitHub issues tagged `[Drips]` are proposed, scoped contributor tasks intended to be available if the project is approved. They do not indicate that Drips has accepted the project, that contributions are already funded, or that the work is production-ready.
+This repository is being organized for submission and review. The GitHub issues titled `[Candidate]` are proposed, scoped contributor tasks intended for consideration if the project is approved. They are not official Drips Wave labels and do not indicate acceptance, funding, or production readiness.
 
-The current preparation focuses on clear project documentation, contributor onboarding, honest demo limitations, a reviewable starter schema, and issue scopes with acceptance criteria. Approval status will be updated only after an official decision.
+The current preparation focuses on clear project documentation, contributor onboarding, honest demo limitations, a reviewable starter schema, and issue scopes with acceptance criteria. Approval status will be updated only after an official decision. See the [Drips repository review readiness checklist](docs/DRIPS_REVIEW_READINESS.md) for maintainer preparation.
 
 ## Live Demo
 
