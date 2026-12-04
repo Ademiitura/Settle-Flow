@@ -1,69 +1,76 @@
 # SettleFlow
 
-Work delivered. Payments secured. Trust verified.
+**Work delivered. Payments secured. Trust verified.**
 
-SettleFlow is a milestone-based escrow platform designed to protect clients and service providers working across borders. It allows clients to fund agreements securely, providers to submit deliverables, and payments to be released according to agreed conditions.
+SettleFlow is a milestone-based escrow platform concept designed to help clients and service providers coordinate cross-border work. Agreements define milestones, deliverables, and conditions for settlement.
+
+> **Project status:** This repository contains an MVP/demo. The Soroban escrow contract has not been deployed, and escrow funding is disabled. The demo UI and workflow should not be interpreted as production-ready financial infrastructure.
 
 ## Live Demo
 
 Website: [settleflow-psi.vercel.app](https://settleflow-psi.vercel.app)
 
-## How It Works
+## How the Workflow Is Designed
 
-1. Create an Agreement – A client creates an agreement with a provider, defining the amount and milestones.
-2. Fund Escrow – The client deposits funds into the escrow workflow.
-3. Submit Work – The provider submits the agreed deliverables.
-4. Review & Approve – The client reviews the submission and approves it or raises a dispute.
-5. Settlement – Funds are released or handled according to the agreed dispute-resolution process.
+1. **Create an agreement** — A client defines the provider, amount, and milestones.
+2. **Fund escrow** — Intended to occur through the escrow workflow once the contract is deployed and configured.
+3. **Submit work** — The provider submits deliverables for a milestone.
+4. **Review** — The client can approve, request revisions, or raise a dispute in the MVP workflow.
+5. **Settlement** — The intended contract flow releases funds according to agreement conditions. This is not enabled in the current demo.
 
 ## Tech Stack
 
 - Frontend: Next.js
 - Backend: Next.js Route Handlers
-- Blockchain: Stellar
-- Smart Contracts: Soroban
-- Network: Stellar Testnet
+- Blockchain ecosystem: Stellar
+- Smart contracts: Soroban (Rust)
+- Network used for wallet/balance demo: Stellar Testnet
 
 ## Application API
 
-The MVP uses Next.js Route Handlers:
+The MVP exposes the following Next.js Route Handler endpoints:
 
 | Endpoint | Function |
 | --- | --- |
 | `POST /api/auth` | Demo client/provider authentication |
 | `GET /api/contracts` | List agreements |
 | `POST /api/contracts` | Create agreements |
-| `POST /api/escrow` | Fund agreement escrow |
+| `POST /api/escrow` | Escrow funding workflow (disabled while contract is undeployed) |
 | `POST /api/milestones/[id]` | Approve, request revisions, or dispute milestones |
 | `GET /api/settings` | Retrieve preferences |
 | `PUT /api/settings` | Update preferences |
 | `GET /api/notifications` | Retrieve notifications |
 | `PATCH /api/notifications` | Dismiss notifications |
 
-## Stellar Testnet Deployment
+## Stellar Testnet Notes
 
 - Network: Stellar Testnet
-- Soroban escrow contract: Not yet deployed
+- Soroban escrow contract: **Not yet deployed**
 - Native XLM SAC: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+
+The app can connect to Freighter on Stellar Testnet and read a native XLM balance from Horizon. No Soroban escrow transaction is submitted by the current demo.
 
 ## Local Development
 
-Clone the repository:
+### Prerequisites
+
+- Git
+- Node.js and npm
+- Freighter browser wallet (optional, for the wallet demo)
+
+### Setup
+
+Clone this repository:
 
 ```sh
-git clone https://github.com/Ademiitura/web3Nova-buildathon.git
-cd web3Nova-buildathon
+git clone https://github.com/Ademiitura/Settle-Flow.git
+cd Settle-Flow
 ```
 
-Install dependencies:
+Install dependencies and start the development server:
 
 ```sh
 npm install
-```
-
-Start the development server:
-
-```sh
 npm run dev
 ```
 
@@ -71,11 +78,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Current MVP Limitations
 
-The application uses a local JSON file (`.data/settleflow.json`) for application-state persistence, and this directory is gitignored. Local demo accounts are stored there with salted password hashes; this is not production authentication. On Vercel, the file is stored in `/tmp`, which is temporary and instance-local; it is not durable storage. Use a persistent database and an established authentication provider for production deployments.
+- Application state uses a local JSON file (`.data/settleflow.json`), which is gitignored.
+- Demo accounts are stored locally with salted password hashes; this is **not production authentication**.
+- On Vercel, this file is stored in `/tmp`, which is temporary and instance-local; it is not durable storage.
+- A persistent database and established authentication provider are needed for production.
+- The Soroban escrow contract has not been deployed; escrow funding is disabled and no Soroban transaction is submitted.
+- Production use would require wallet authentication, transaction verification, authorization controls, audit logging, security review, and additional safeguards.
 
-The app can connect to Freighter on Stellar Testnet and read a native XLM balance from Horizon. The escrow contract has not been deployed, so escrow funding is disabled and no Soroban transaction is submitted. Deploy and configure the contract before enabling escrow transactions. Production deployment also requires wallet authentication, transaction verification, audit logging, and additional security controls.
+## Contributing
 
-## Project
+Contributions, bug reports, and thoughtful feature proposals are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the repository's issue templates to report bugs or suggest features.
 
-Built for Build Beyond Borders, a Web3Nova × Stellar hackathon focused on building practical solutions using the Stellar ecosystem.
+## Project Background
 
+Built for **Build Beyond Borders**, a Web3Nova × Stellar hackathon focused on practical solutions in the Stellar ecosystem. The project retains its hackathon attribution and history.
+
+## License
+
+No license has been selected for this repository yet. Please contact the project owner before reusing or redistributing code.
