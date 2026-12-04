@@ -27,7 +27,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] Pull request expectations and safe security-report handling are documented.
 - [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
 - [x] CI workflow ran from a clean checkout on the current PR head and completed successfully (npm ci, lint, build).
-- [x] CI is green for the current draft PR head; see [GitHub Actions run #11](https://github.com/Ademiitura/Settle-Flow/actions/runs/47376380188).
+- [x] Latest recorded CI run passed all steps (npm ci, lint, build); see [GitHub Actions run #12](https://github.com/Ademiitura/Settle-Flow/actions/runs/47376920315).
 - [ ] Maintainer should still run local setup/checks and confirm the hosted demo behavior.
 
 ## Honest technical status
