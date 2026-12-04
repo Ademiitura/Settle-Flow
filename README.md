@@ -1,10 +1,16 @@
 # SettleFlow
 
-**Work delivered. Payments secured. Trust verified.**
+**Work delivered. Milestones clear. Settlement planned.**
 
 SettleFlow is a milestone-based escrow platform concept designed to help clients and service providers coordinate cross-border work. Agreements define milestones, deliverables, and conditions for settlement.
 
-> **Project status:** This repository contains an MVP/demo. The Soroban escrow contract has not been deployed, and escrow funding is disabled. The demo UI and workflow should not be interpreted as production-ready financial infrastructure.
+> **Project status:** This repository contains an MVP/demo being prepared for Drips review. **Drips has not approved or accepted the repository.** The Soroban escrow contract has not been deployed, and escrow funding is disabled. The demo UI and workflow should not be interpreted as production-ready financial infrastructure.
+
+## Drips Review Preparation
+
+This repository is being organized for submission and review. The GitHub issues tagged `[Drips]` are proposed, scoped contributor tasks intended to be available if the project is approved. They do not indicate that Drips has accepted the project, that contributions are already funded, or that the work is production-ready.
+
+The current preparation focuses on clear project documentation, contributor onboarding, honest demo limitations, a reviewable starter schema, and issue scopes with acceptance criteria. Approval status will be updated only after an official decision.
 
 ## Live Demo
 
@@ -87,7 +93,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Contributing
 
-Contributions, bug reports, and thoughtful feature proposals are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the repository's issue templates to report bugs or suggest features.
+Contributions, bug reports, and thoughtful feature proposals are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the repository's issue templates to report bugs or suggest features. The [open issues](https://github.com/Ademiitura/Settle-Flow/issues) contain proposed contribution scopes; they are part of Drips review preparation and are not a guarantee of approval or funding.
 
 ## Project Background
 
