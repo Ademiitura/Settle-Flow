@@ -28,6 +28,9 @@ export async function PUT(request) {
     return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
+  if (body.user && Object.hasOwn(body.user, "email")) return NextResponse.json({ error: "Account email cannot be changed from settings." }, { status: 400 });
+
   const profilePatch = {};
   if (body.user && Object.hasOwn(body.user, "phone")) {
     if (typeof body.user.phone !== "string" || body.user.phone.trim().length > 40) {
