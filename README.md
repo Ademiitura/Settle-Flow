@@ -44,7 +44,6 @@ The MVP exposes the following Next.js Route Handler endpoints:
 | `POST /api/escrow` | Escrow funding workflow (disabled while contract is undeployed) |
 | `POST /api/milestones/[id]` | Approve, request revisions, or dispute milestones |
 | `GET /api/settings` | Retrieve preferences |
-| `PUT /api/settings` | Update preferences |
 | `GET /api/notifications` | Retrieve notifications |
 | `PATCH /api/notifications` | Dismiss notifications |
 
@@ -101,4 +100,4 @@ Built for **Build Beyond Borders**, a Web3Nova × Stellar hackathon focused on p
 
 ## License
 
-No license has been selected for this repository yet. Please contact the project owner before reusing or redistributing code.
+This project is licensed under the [MIT License](LICENSE).
