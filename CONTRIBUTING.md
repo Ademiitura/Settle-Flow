@@ -9,6 +9,16 @@ Thanks for your interest in contributing! This project began as a Web3Nova × St
 - For significant changes, open an issue first to discuss scope.
 - Do not assume the demo is production-ready or that escrow transactions are enabled.
 
+## Drips review status
+
+SettleFlow is being prepared for Drips Wave review. **The repository has not been approved or accepted yet.** Issues marked with the `[Drips]` title prefix are proposed contributor scopes only; that prefix is not a Drips Wave program label and does not promise funding or rewards.
+
+If the repository is approved and issues are selected for a Wave, the maintainer will follow the program's official workflow. Contributors should apply to the issue in Drips and wait until the maintainer assigns it before starting. A merged PR alone does not guarantee a reward; the issue must be resolved through the applicable Wave process.
+
+Useful official documentation:
+- [Participating in a Drips Wave](https://docs.drips.network/wave/maintainers/participating-in-a-wave/)
+- [Solving issues and earning rewards](https://docs.drips.network/wave/contributors/solving-issues-and-earning-rewards/)
+
 ## Ways to Contribute
 
 - Report reproducible bugs using the bug report template.
