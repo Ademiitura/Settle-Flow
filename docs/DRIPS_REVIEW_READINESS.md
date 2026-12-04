@@ -18,7 +18,6 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] Candidate issues are separate from official Drips Wave labels.
 - [x] Each candidate issue has a goal, scope, acceptance criteria, and boundaries.
 - [ ] Maintainer should validate estimates/complexity only in the Drips interface after repository approval and issue selection.
-- [ ] Confirm each task is independently useful, reasonably scoped for a Wave sprint, and not merely a cosmetic/low-value task.
 - [ ] Check issue dependencies and make blockers explicit before adding any issue to a Wave.
 
 ## Contributor onboarding
@@ -26,8 +25,8 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] CONTRIBUTING includes local setup instructions.
 - [x] Pull request expectations and safe security-report handling are documented.
 - [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
-- [x] CI workflow ran from a clean checkout on the current PR head and completed successfully (npm ci, lint, build).
-- [x] Latest recorded CI run passed all steps (npm ci, lint, build); see [GitHub Actions run #12](https://github.com/Ademiitura/Settle-Flow/actions/runs/47376920315).
+- [ ] CI workflow must run from a clean checkout on the latest PR head and complete successfully (npm ci, lint, build).
+- [x] Latest recorded CI run #12 passed all steps (npm ci, lint, build), **but it predates the latest PR-head commits and is stale evidence**: [GitHub Actions run #12](https://github.com/Ademiitura/Settle-Flow/actions/runs/47376920315).
 - [ ] Maintainer should still run local setup/checks and confirm the hosted demo behavior.
 
 ## Initial API review findings
@@ -48,7 +47,7 @@ The route handlers on this review branch were read. This is a source review only
 - [x] Supabase schema is identified as a proposal, not runtime-integrated.
 - [x] Escrow funding and payout are not represented as active functionality.
 - [x] Root metadata no longer advertises secure milestone payments; a site-wide demo/sample-data warning is displayed.
-- [ ] Per-record dashboard labels and remaining hardcoded claims still need cleanup; candidate issue #8 tracks that work.
+- [ ] Per-record dashboard labels and hardcoded claims still need cleanup; candidate issue #8 now calls out sample profile names, balances, simulated activity, and transaction identifiers.
 - [ ] Follow through on API findings with automated authorization and state-transition tests (candidate issue #4) and authentication/storage architecture work (candidate issues #5 and #6).
 - [ ] Do not represent static source review as a penetration test, runtime verification, or formal security audit.
 
