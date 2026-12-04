@@ -17,6 +17,7 @@ export async function POST(request, { params }) {
     return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
   if (!["approve", "revision", "dispute"].includes(body.action)) {
     return NextResponse.json({ error: "Invalid milestone action." }, { status: 400 });
   }
