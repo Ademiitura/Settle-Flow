@@ -25,7 +25,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] CONTRIBUTING includes local setup instructions.
 - [x] Pull request expectations and safe security-report handling are documented.
 - [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
-- [x] CI run #17 passed on PR head `ebb6bbd2c51d55b7336f6389e9e2ab3021d4ebe0` (npm ci, lint, build): [GitHub Actions run #17](https://github.com/Ademiitura/Settle-Flow/actions/runs/47378535740).
+- [x] CI run #22 passed on code-change head `3e199df76b2ecf011ee09b5f467f2c22f899095f` (npm ci, lint, build): [GitHub Actions run #22](https://github.com/Ademiitura/Settle-Flow/actions/runs/47382811554). Subsequent commit updates README API table formatting only.
 - [ ] Maintainer should still run local setup/checks and confirm the hosted demo behavior.
 
 ## Initial API review findings
