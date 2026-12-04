@@ -55,14 +55,13 @@ export default function Page() {
     setSaving(true);
     setMessage("");
     try {
-      const email = document.getElementById("settings-email")?.value;
       const phone = document.getElementById("settings-phone")?.value;
       const gracePeriod = document.getElementById("grace-period")?.value || "5";
       const response = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user: { email, phone },
+          user: { phone },
           settings: { gracePeriod },
         }),
       });
@@ -180,7 +179,7 @@ export default function Page() {
 <label className="block font-label-md text-label-md text-on-surface-variant font-medium">Work Email Address</label>
 <div className="relative">
 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">mail</span>
-<input id="settings-email" className="w-full pl-9 pr-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm" type="email" defaultValue="treasury@okaforcapital.ng" />
+<input id="settings-email" className="w-full pl-9 pr-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm" type="email" defaultValue="treasury@okaforcapital.ng" readOnly aria-readonly="true" />
 </div>
 </div>
 <div className="space-y-1.5">
