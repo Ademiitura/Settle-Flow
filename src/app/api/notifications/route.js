@@ -20,6 +20,7 @@ export async function PATCH(request) {
   } catch {
     return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
   if (typeof body.id !== "string" || typeof body.read !== "boolean") {
     return NextResponse.json({ error: "Notification id and boolean read value are required." }, { status: 400 });
   }
