@@ -31,8 +31,6 @@ export async function POST(request) {
 
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
-
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const providerEmail = typeof body.providerEmail === "string" ? body.providerEmail.trim().toLowerCase() : "";
   const amount = Number(body.amount);
