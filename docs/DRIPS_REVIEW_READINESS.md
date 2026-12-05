@@ -25,7 +25,7 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 - [x] CONTRIBUTING includes local setup instructions.
 - [x] Pull request expectations and safe security-report handling are documented.
 - [x] Bug report and feature request templates are available in `.github/ISSUE_TEMPLATE/`.
-- [x] CI run #22 passed on code-change head `3e199df76b2ecf011ee09b5f467f2c22f899095f` (npm ci, lint, build): [GitHub Actions run #22](https://github.com/Ademiitura/Settle-Flow/actions/runs/47382811554). Subsequent commit updates README API table formatting only.
+- [ ] Re-run CI against the current PR head after the latest review-driven code changes; prior green runs do not cover this latest revision.
 - [ ] Maintainer should still run local setup/checks and confirm the hosted demo behavior.
 
 ## Initial API review findings
@@ -33,9 +33,9 @@ SettleFlow is preparing a repository application for Drips Wave review. **Approv
 The route handlers on this review branch were read. This is a source review only—not a penetration test or formal security audit.
 
 - `POST /api/auth`: registration hashes passwords with scrypt and issues a random token in an HttpOnly cookie; only a hash of the session token is stored. The route does not show rate limiting or login-abuse controls. Session persistence inherits the temporary JSON store.
-- `GET/POST /api/contracts`: GET limits returned agreements to the signed-in client/provider account IDs. POST is client-role-only, but stores the provider email without linking a provider account (`providerAccountId` remains null) for new agreements; matching legacy demo client ownership is assigned during registration.
+- `GET/POST /api/contracts`: GET limits returned agreements to the signed-in client/provider account IDs. POST is client-role-only, but stores the provider email without linking a provider account (`providerAccountId` remains null) for new agreements; legacy demo records are intentionally not auto-assigned by display name because that would permit account impersonation; trusted migration/account mapping is still needed for demo record access.
 - `POST /api/milestones/[id]`: action is restricted to the authenticated client who owns the agreement; approval correctly returns 503 while on-chain release is unavailable. Revision/dispute actions are recorded in the local store. State-transition rules and counterparty notification behavior need tests.
-- `GET/PUT /api/settings` and `GET/PATCH /api/notifications`: handlers authenticate and scope data to the current account. Settings email is read-only in the UI; test negative cross-account cases.
+- `GET/PUT /api/settings` and `GET/PATCH /api/notifications`: handlers authenticate and scope data to the current account. Settings email is loaded from the signed-in account response and read-only; test negative cross-account cases.
 - `POST /api/escrow`: returns 503 and does not submit a transaction, consistent with the undeployed contract status.
 - `src/lib/store.js`: JSON file writes use temp-file-and-rename, but storage is temporary/instance-local on Vercel and concurrent read-modify-write operations are not coordinated. It must not be presented as durable or production-safe.
 - `POST /api/auth/logout` exists and revokes the current token from the JSON store; revocation durability still depends on temporary storage.
