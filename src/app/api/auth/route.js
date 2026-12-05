@@ -68,6 +68,36 @@ export async function POST(request) {
     account = { id: randomUUID(), name, email, role, salt, passwordHash };
     store.accounts.push(account);
 
+    // Give each newly registered client an account-scoped copy of the seeded demo
+    // agreement. Never infer ownership from a display name or email address.
+    if (account.role === "client") {
+      const demoContract = (store.contracts || []).find((item) => item.id === "SF-NGR-2024-098");
+      if (demoContract) {
+        store.contracts ||= [];
+        store.contracts.unshift({
+          ...structuredClone(demoContract),
+          id: `SF-DEMO-${account.id.slice(0, 8)}`,
+          client: account.name,
+          clientAccountId: account.id,
+          providerAccountId: null,
+          status: "Demo - Not Funded",
+          milestones: (demoContract.milestones || []).map((milestone) => ({
+            ...milestone,
+            status: milestone.id === "m2" ? "In Review (Demo)" : `${milestone.status} (Demo)`,
+          })),
+        });
+      }
+      const demoNotification = (store.notifications || []).find((item) => item.id === "notification-m2");
+      if (demoNotification) {
+        store.notifications ||= [];
+        store.notifications.unshift({
+          ...structuredClone(demoNotification),
+          id: `notification-demo-${account.id.slice(0, 8)}`,
+          accountId: account.id,
+          title: `${demoNotification.title} (Demo)`,
+        });
+      }
+    }
 
   } else {
     account = store.accounts.find((entry) => entry.email === email);
