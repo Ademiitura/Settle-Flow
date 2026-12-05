@@ -1,10 +1,16 @@
 # SettleFlow
 
-**Work delivered. Payments secured. Trust verified.**
+**Work delivered. Milestones clear. Settlement planned.**
 
 SettleFlow is a milestone-based escrow platform concept designed to help clients and service providers coordinate cross-border work. Agreements define milestones, deliverables, and conditions for settlement.
 
-> **Project status:** This repository contains an MVP/demo. The Soroban escrow contract has not been deployed, and escrow funding is disabled. The demo UI and workflow should not be interpreted as production-ready financial infrastructure.
+> **Project status:** This repository contains an MVP/demo being prepared for Drips review. **Drips has not approved or accepted the repository.** The Soroban escrow contract has not been deployed, and escrow funding is disabled. The demo UI and workflow should not be interpreted as production-ready financial infrastructure.
+
+## Drips Review Preparation
+
+This repository is being organized for submission and review. The GitHub issues titled `[Candidate]` are proposed, scoped contributor tasks intended for consideration if the project is approved. They are not official Drips Wave labels and do not indicate acceptance, funding, or production readiness.
+
+The current preparation focuses on clear project documentation, contributor onboarding, honest demo limitations, a reviewable starter schema, and issue scopes with acceptance criteria. Approval status will be updated only after an official decision. See the [Drips repository review readiness checklist](docs/DRIPS_REVIEW_READINESS.md) for maintainer preparation.
 
 ## Live Demo
 
@@ -33,12 +39,14 @@ The MVP exposes the following Next.js Route Handler endpoints:
 | Endpoint | Function |
 | --- | --- |
 | `POST /api/auth` | Demo client/provider authentication |
+| `GET /api/auth/session` | Retrieve current session account |
+| `POST /api/auth/logout` | Revoke current session and clear cookie |
 | `GET /api/contracts` | List agreements |
 | `POST /api/contracts` | Create agreements |
 | `POST /api/escrow` | Escrow funding workflow (disabled while contract is undeployed) |
 | `POST /api/milestones/[id]` | Approve, request revisions, or dispute milestones |
 | `GET /api/settings` | Retrieve preferences |
-| `PUT /api/settings` | Update preferences |
+| `PUT /api/settings` | Update phone and preferences (account email is read-only) |
 | `GET /api/notifications` | Retrieve notifications |
 | `PATCH /api/notifications` | Dismiss notifications |
 
@@ -87,7 +95,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Contributing
 
-Contributions, bug reports, and thoughtful feature proposals are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the repository's issue templates to report bugs or suggest features.
+Contributions, bug reports, and thoughtful feature proposals are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the repository's issue templates to report bugs or suggest features. The [open issues](https://github.com/Ademiitura/Settle-Flow/issues) contain proposed contribution scopes; they are part of Drips review preparation and are not a guarantee of approval or funding.
 
 ## Project Background
 
@@ -95,4 +103,4 @@ Built for **Build Beyond Borders**, a Web3Nova × Stellar hackathon focused on p
 
 ## License
 
-No license has been selected for this repository yet. Please contact the project owner before reusing or redistributing code.
+This project is licensed under the [MIT License](LICENSE).

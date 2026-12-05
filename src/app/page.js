@@ -86,7 +86,7 @@ export default function Page() {
 <span className="font-headline-sm text-headline-sm tracking-tight text-primary">SettleFlow</span>
 <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-caps text-label-caps">PROTOCOL v2.4</span>
 </div>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Sovereign settlement &amp; smart escrow execution</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Milestone agreement demo · escrow contract not deployed</p>
 </div>
 </div>
 
@@ -104,12 +104,12 @@ export default function Page() {
 
 <div className="mb-space-lg">
 <div className="flex items-center gap-2 mb-1.5">
-<span className="font-label-caps text-label-caps text-secondary tracking-wider uppercase">Institutional Access</span>
+<span className="font-label-caps text-label-caps text-secondary tracking-wider uppercase">Demo Access</span>
 <span className="h-1 w-1 rounded-full bg-outline-variant"></span>
-<span className="font-body-sm text-body-sm text-on-surface-variant">Zero-Trust Settlement</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">Demo Workflow</span>
 </div>
-<h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Work delivered. Payments secured.</h1>
-<p className="font-body-md text-body-md text-on-surface-variant mt-1">A local demo for milestone agreements and Stellar Testnet wallet workflows.</p>
+<h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Work delivered. Milestones clear.</h1>
+<p className="font-body-md text-body-md text-on-surface-variant mt-1">A local demo for milestone agreements and Stellar Testnet wallet connection. Escrow funding and settlement are not enabled.</p>
 </div>
 
 <div className="flex p-1 bg-surface-container-low rounded-lg mb-space-lg" id="mode-switcher-container">
@@ -155,7 +155,7 @@ export default function Page() {
 </div>
 <div className="mt-2 text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1.5" id="role-context-helper">
 <span className="material-symbols-outlined text-secondary text-[16px]">info</span>
-<span>{role === "client" ? "Client profile enables agreement creation and escrow funding." : "Provider profile enables agreement review and milestone submissions."}</span>
+<span>{role === "client" ? "Demo client profile enables agreement creation; escrow funding is currently disabled." : "Demo provider profile shows provider-side workflow concepts."}</span>
 </div>
 </div>
 
@@ -267,7 +267,7 @@ export default function Page() {
 <div className="w-6 h-6 rounded-md bg-tertiary-container text-on-tertiary flex items-center justify-center">
 <span className="material-symbols-outlined text-[14px]">shield</span>
 </div>
-<span className="font-title-sm text-title-sm text-primary">Stellar Smart Escrow Matrix</span>
+<span className="font-title-sm text-title-sm text-primary">Sample Milestone Workflow</span>
 </div>
 <span className="font-label-caps text-label-caps px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary">SAMPLE DATA</span>
 </div>
@@ -278,48 +278,48 @@ export default function Page() {
 <span className="material-symbols-outlined text-secondary text-[20px]" style={{"fontVariationSettings": "'FILL' 1"}}>check_circle</span>
 <div>
 <p className="font-title-sm text-title-sm text-primary">Milestone 01: Architecture Audit</p>
-<p className="font-body-sm text-body-sm text-on-surface-variant">4,500 USDC locked in multisig contract</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Illustrative amount only; no funds are locked</p>
 </div>
 </div>
-<span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps">SETTLED</span>
+<span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps">SAMPLE STATUS</span>
 </div>
 <div className="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
 <div className="flex items-center gap-2.5">
 <span className="material-symbols-outlined text-secondary-container text-[20px] animate-spin">progress_activity</span>
 <div>
 <p className="font-title-sm text-title-sm text-primary">Milestone 02: API Integration</p>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Automated test harness passing (8/8)</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Illustrative progress text; not test evidence</p>
 </div>
 </div>
-<span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary font-label-caps text-label-caps">IN ESCROW</span>
+<span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary font-label-caps text-label-caps">SAMPLE STATUS</span>
 </div>
 <div className="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between opacity-70">
 <div className="flex items-center gap-2.5">
 <span className="material-symbols-outlined text-outline-variant text-[20px]">lock</span>
 <div>
 <p className="font-title-sm text-title-sm text-primary">Milestone 03: Final Handover</p>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Disbursement awaiting acceptance</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Example status; no disbursement is enabled</p>
 </div>
 </div>
-<span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-caps text-label-caps">PENDING</span>
+<span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-caps text-label-caps">SAMPLE STATUS</span>
 </div>
 </div>
 
 <div className="p-2.5 rounded-lg bg-surface-container-highest flex items-center justify-between">
 <div className="flex items-center gap-2 truncate">
 <span className="material-symbols-outlined text-on-surface-variant text-[16px]">fingerprint</span>
-<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant truncate">tx: 8f42d99c...73a0e41</span>
+<span className="font-tabular-ledger-md text-tabular-ledger-md text-on-surface-variant truncate">Example transaction reference (not verified)</span>
 </div>
-<span className="font-label-caps text-label-caps text-secondary uppercase shrink-0">Block #48,194,221</span>
+<span className="font-label-caps text-label-caps text-secondary uppercase shrink-0">No verified chain transaction</span>
 </div>
 </div>
 
 <div className="mt-space-md p-space-sm rounded-lg bg-surface-container-lowest shadow-sm">
 <div className="flex items-center justify-between mb-1">
-<span className="font-label-caps text-label-caps text-on-tertiary-fixed-variant uppercase">AI Agreement Auditor</span>
+<span className="font-label-caps text-label-caps text-on-tertiary-fixed-variant uppercase">Agreement review concept</span>
 <span className="font-label-caps text-label-caps text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">HUMAN-IN-THE-LOOP</span>
 </div>
-<p className="font-body-sm text-body-sm text-on-surface">Every contract clause is cross-analyzed against deliverables before funds release trigger.</p>
+<p className="font-body-sm text-body-sm text-on-surface">Automated clause analysis is a planned concept; no funds-release trigger is active.</p>
 </div>
 </div>
 
@@ -329,9 +329,9 @@ export default function Page() {
 <span className="material-symbols-outlined text-[18px]">verified</span>
 </div>
 <div>
-<p className="font-title-sm text-title-sm text-primary font-semibold">Institutional Grade Sovereign Security</p>
+<p className="font-title-sm text-title-sm text-primary font-semibold">Demo environment · not production security</p>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-              Local demo workspace. Stellar wallet connection is available on Testnet; escrow transactions require a deployed contract.
+              Local demo workspace. Wallet connection is available on Testnet; the escrow contract is not deployed and escrow transactions are disabled.
             </p>
 </div>
 </div>
@@ -345,7 +345,7 @@ export default function Page() {
 <span className="text-outline-variant">•</span>
 <a className="font-body-sm text-body-sm hover:text-primary transition-colors" href="#">Escrow Framework</a>
 </div>
-<span className="font-label-caps text-label-caps text-outline">SECURE CHANNEL TLS 1.3</span>
+<span className="font-label-caps text-label-caps text-outline">DEMO · NOT PRODUCTION</span>
 </div>
 </div>
 </div>

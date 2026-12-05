@@ -33,6 +33,10 @@ export async function POST(request) {
     return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
+  }
+
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   const action = body.action === "register" ? "register" : "signin";
@@ -63,6 +67,7 @@ export async function POST(request) {
     const passwordHash = (await scrypt(password, salt, 64)).toString("hex");
     account = { id: randomUUID(), name, email, role, salt, passwordHash };
     store.accounts.push(account);
+
   } else {
     account = store.accounts.find((entry) => entry.email === email);
     if (!account) {
@@ -72,6 +77,41 @@ export async function POST(request) {
     const actualHash = Buffer.from(await scrypt(password, account.salt, 64));
     if (expectedHash.length !== actualHash.length || !timingSafeEqual(actualHash, expectedHash)) {
       return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+    }
+  }
+
+  // Ensure every client account (including accounts that existed before this auth
+  // change) receives its own demo records. Ownership is assigned only by account ID,
+  // never by a user-controlled name or email. IDs are stable, so this is idempotent.
+  if (account.role === "client") {
+    store.contracts ||= [];
+    const demoContract = store.contracts.find((item) => item.id === "SF-NGR-2024-098");
+    const scopedContractId = `SF-DEMO-${account.id.slice(0, 8)}`;
+    if (demoContract && !store.contracts.some((item) => item.id === scopedContractId)) {
+      store.contracts.unshift({
+        ...structuredClone(demoContract),
+        id: scopedContractId,
+        client: account.name,
+        clientAccountId: account.id,
+        providerAccountId: null,
+        status: "Demo - Not Funded",
+        milestones: (demoContract.milestones || []).map((milestone) => ({
+          ...milestone,
+          status: milestone.id === "m2" ? "In Review (Demo)" : `${milestone.status} (Demo)`,
+        })),
+      });
+    }
+
+    store.notifications ||= [];
+    const demoNotification = store.notifications.find((item) => item.id === "notification-m2");
+    const scopedNotificationId = `notification-demo-${account.id.slice(0, 8)}`;
+    if (demoNotification && !store.notifications.some((item) => item.id === scopedNotificationId)) {
+      store.notifications.unshift({
+        ...structuredClone(demoNotification),
+        id: scopedNotificationId,
+        accountId: account.id,
+        title: `${demoNotification.title} (Demo)`,
+      });
     }
   }
 
