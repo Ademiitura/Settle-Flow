@@ -2,19 +2,53 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Page() {
   const router = useRouter();
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [milestoneId, setMilestoneId] = useState(null);
+  const [milestoneLoading, setMilestoneLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/contracts")
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load your agreements.");
+        return response.json();
+      })
+      .then((contracts) => {
+        if (!active || !Array.isArray(contracts)) return;
+        const contract = contracts.find((item) =>
+          (item.milestones || []).some((milestone) =>
+            typeof milestone.name === "string" && milestone.name.toLowerCase().includes("design delivery"),
+          ),
+        );
+        const milestone = contract?.milestones?.find((item) =>
+          typeof item.name === "string" && item.name.toLowerCase().includes("design delivery"),
+        );
+        if (milestone) setMilestoneId(milestone.id);
+      })
+      .catch(() => {
+        if (active) setStatusMessage("Unable to load the agreement milestone. Please refresh and try again.");
+      })
+      .finally(() => {
+        if (active) setMilestoneLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   async function milestoneAction(action, feedback = "") {
+    if (!milestoneId) {
+      setStatusMessage("No matching Design Delivery milestone was found for your account.");
+      return;
+    }
     setBusy(true);
     setStatusMessage("");
     try {
-      const response = await fetch("/api/milestones/m2", {
+      const response = await fetch(`/api/milestones/${encodeURIComponent(milestoneId)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, feedback }),
@@ -355,18 +389,20 @@ export default function Page() {
 </div>
 
 <div className="flex flex-col space-y-space-sm pt-space-xs">
+{milestoneLoading && <p className="text-body-sm text-outline" role="status">Loading your milestone…</p>}
+{!milestoneLoading && !milestoneId && <p className="text-body-sm text-error" role="status">No Design Delivery milestone was found in your account agreements. Actions are disabled.</p>}
 
-<button disabled={busy} onClick={() => milestoneAction("approve")} className="w-full py-3 px-space-md bg-secondary hover:bg-secondary/90 disabled:opacity-60 text-on-secondary font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.99]" id="btn-approve" type="button">
+<button disabled={busy || milestoneLoading || !milestoneId} onClick={() => milestoneAction("approve")} className="w-full py-3 px-space-md bg-secondary hover:bg-secondary/90 disabled:opacity-60 text-on-secondary font-title-md text-title-md rounded-xl flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.99]" id="btn-approve" type="button">
 <span className="material-symbols-outlined text-[20px]">check_circle</span>
 <span>Approve &amp; Release ₦255,000</span>
 </button>
 
-<button onClick={() => setRevisionOpen(true)} className="w-full py-2.5 px-space-md bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm rounded-xl flex items-center justify-center gap-space-xs transition-colors" id="btn-revision" type="button">
+<button disabled={busy || milestoneLoading || !milestoneId} onClick={() => setRevisionOpen(true)} className="w-full py-2.5 px-space-md bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm rounded-xl flex items-center justify-center gap-space-xs transition-colors" id="btn-revision" type="button">
 <span className="material-symbols-outlined text-[18px]">edit_note</span>
 <span>Request Revisions</span>
 </button>
 
-<button disabled={busy} onClick={() => milestoneAction("dispute")} className="w-full py-2 px-space-md text-error hover:bg-error-container/20 font-label-md text-label-md rounded-xl flex items-center justify-center gap-1 transition-colors" type="button">
+<button disabled={busy || milestoneLoading || !milestoneId} onClick={() => milestoneAction("dispute")} className="w-full py-2 px-space-md text-error hover:bg-error-container/20 font-label-md text-label-md rounded-xl flex items-center justify-center gap-1 transition-colors" type="button">
 <span className="material-symbols-outlined text-[16px]">gavel</span>
 <span>Raise Dispute to Mediation</span>
 </button>
@@ -432,7 +468,7 @@ export default function Page() {
 </div>
 <div className="flex items-center justify-end gap-space-sm pt-space-xs">
 <button onClick={() => setRevisionOpen(false)} className="px-space-md py-2 rounded-lg text-on-surface font-title-sm text-title-sm hover:bg-surface-container-low transition-colors" type="button">Cancel</button>
-<button disabled={busy} onClick={() => milestoneAction("revision", document.getElementById("revision-feedback")?.value || "")} className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors" type="button">Submit Revisions &amp; Pause Timer</button>
+<button disabled={busy || milestoneLoading || !milestoneId} onClick={() => milestoneAction("revision", document.getElementById("revision-feedback")?.value || "")} className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors" type="button">Submit Revisions &amp; Pause Timer</button>
 </div>
 </div>
 </div>
