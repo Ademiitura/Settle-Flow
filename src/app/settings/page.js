@@ -8,6 +8,7 @@ export default function Page() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
+  const [accountPhone, setAccountPhone] = useState("");
   const [walletAddress, setWalletAddress] = useState("");
   const [walletBalance, setWalletBalance] = useState("");
   const [walletMessage, setWalletMessage] = useState("");
@@ -18,7 +19,7 @@ export default function Page() {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not load account settings.");
-        if (active) setAccountEmail(data.user?.email || "");
+        if (active) { setAccountEmail(data.user?.email || ""); setAccountPhone(data.user?.phone || ""); }
       })
       .catch(() => { if (active) setMessage("Could not load your account email."); });
     return () => { active = false; };
@@ -199,7 +200,7 @@ export default function Page() {
 <label className="block font-label-md text-label-md text-on-surface-variant font-medium">Designated Phone (2FA Enabled)</label>
 <div className="relative">
 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">call</span>
-<input id="settings-phone" className="w-full pl-9 pr-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm" type="tel" defaultValue="+234 803 912 8490" />
+<input id="settings-phone" className="w-full pl-9 pr-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm" type="tel" value={accountPhone} onChange={(event) => setAccountPhone(event.target.value)} />
 </div>
 </div>
 <div className="space-y-1.5">
