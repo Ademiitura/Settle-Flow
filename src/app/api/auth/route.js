@@ -33,6 +33,10 @@ export async function POST(request) {
     return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
+  }
+
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   const action = body.action === "register" ? "register" : "signin";
