@@ -133,7 +133,7 @@ export default function Page() {
 
 <div className="xl:col-span-8 flex flex-col gap-space-md" id="notificationStream">
 
-<div className={`${dismissed.includes(notificationId) ? "hidden " : ""}notification-item bg-surface-container-lowest rounded-xl p-space-md md:p-space-lg shadow-sm transition-all hover:shadow-md relative overflow-hidden`} data-category="action">
+<div className={`${!notificationId || dismissed.includes(notificationId) ? "hidden " : ""}notification-item bg-surface-container-lowest rounded-xl p-space-md md:p-space-lg shadow-sm transition-all hover:shadow-md relative overflow-hidden`} data-category="action">
 <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-error"></div>
 <div className="flex flex-col gap-space-sm pl-2">
 
