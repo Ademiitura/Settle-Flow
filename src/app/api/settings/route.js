@@ -29,6 +29,9 @@ export async function PUT(request) {
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "A JSON object body is required." }, { status: 400 });
+  if (Object.hasOwn(body, "user") && (!body.user || typeof body.user !== "object" || Array.isArray(body.user))) {
+    return NextResponse.json({ error: "user must be a non-null JSON object." }, { status: 400 });
+  }
   if (body.user && Object.hasOwn(body.user, "email")) return NextResponse.json({ error: "Account email cannot be changed from settings." }, { status: 400 });
 
   const profilePatch = {};
