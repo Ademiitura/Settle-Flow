@@ -56,7 +56,7 @@ export async function PUT(request) {
       settingsPatch.humanConfirmation = body.settings.humanConfirmation;
     }
     if (Object.hasOwn(body.settings, "gracePeriod")) {
-      if (!["1", "3", "5", "7", "14"].includes(String(body.settings.gracePeriod))) return NextResponse.json({ error: "gracePeriod is invalid." }, { status: 400 });
+      if (!["3", "5", "7", "10"].includes(String(body.settings.gracePeriod))) return NextResponse.json({ error: "gracePeriod is invalid." }, { status: 400 });
       settingsPatch.gracePeriod = String(body.settings.gracePeriod);
     }
   }
