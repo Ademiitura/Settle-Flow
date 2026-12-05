@@ -33,6 +33,9 @@ export async function PUT(request) {
     return NextResponse.json({ error: "user must be a non-null JSON object." }, { status: 400 });
   }
   if (body.user && Object.hasOwn(body.user, "email")) return NextResponse.json({ error: "Account email cannot be changed from settings." }, { status: 400 });
+  if (Object.hasOwn(body, "settings") && (!body.settings || typeof body.settings !== "object" || Array.isArray(body.settings))) {
+    return NextResponse.json({ error: "settings must be a non-null JSON object." }, { status: 400 });
+  }
 
   const profilePatch = {};
   if (body.user && Object.hasOwn(body.user, "phone")) {
